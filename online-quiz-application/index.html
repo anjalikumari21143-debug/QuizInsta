@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quizly — Online Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+    :root {
+      --ink:#18233b; --muted:#77829a; --primary:#6558e8; --primary-dark:#5145cf;
+      --lav:#f0efff; --line:#e8eaf2; --green:#16875b; --green-bg:#e8f7ef;
+      --red:#d84e61; --red-bg:#fff0f1; --surface:#fff; --bg:#f5f6fc;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 8% 8%,#e9e8ff 0,transparent 28%),radial-gradient(circle at 95% 90%,#e2f5f1 0,transparent 26%),var(--bg);font-family:"DM Sans",sans-serif;color:var(--ink);display:flex;flex-direction:column}
+    header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 max(6vw,24px);border-bottom:1px solid rgba(225,228,239,.8);background:rgba(255,255,255,.72);backdrop-filter:blur(12px)}
+    .brand{display:flex;align-items:center;gap:11px;font:800 22px Manrope,sans-serif;letter-spacing:-.8px}
+    .brand-mark{width:36px;height:36px;border-radius:12px;background:var(--primary);color:white;display:grid;place-items:center;font-size:19px;box-shadow:0 7px 16px #6558e844}
+    .header-note{font-size:13px;color:var(--muted);font-weight:600}
+    main{width:min(900px,92vw);margin:46px auto 38px;flex:1}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:2px;font-weight:700;color:var(--primary);text-align:center;margin-bottom:12px}
+    h1{font:800 clamp(28px,4vw,39px) Manrope,sans-serif;text-align:center;letter-spacing:-1.5px;margin:0 0 9px}
+    .intro{text-align:center;color:var(--muted);margin:0 0 30px;font-size:15px}
+    .quiz-card{background:var(--surface);border:1px solid #eceef5;border-radius:24px;padding:clamp(22px,4vw,38px);box-shadow:0 18px 55px rgba(40,49,90,.08)}
+    .quiz-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}
+    .pill{font-size:12px;font-weight:700;padding:8px 12px;border-radius:30px;background:var(--lav);color:var(--primary)}
+    .question-count{font-size:13px;color:var(--muted);font-weight:600}
+    .progress-track{height:7px;border-radius:20px;background:#eff0f6;overflow:hidden;margin-bottom:31px}
+    .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6558e8,#9b8ffb);border-radius:20px;transition:width .3s}
+    .question{font:700 clamp(19px,2.8vw,24px) Manrope,sans-serif;line-height:1.45;margin:0 0 23px}
+    .options{display:grid;gap:12px}
+    .option{width:100%;border:1.5px solid var(--line);background:white;border-radius:14px;padding:15px 17px;display:flex;align-items:center;gap:13px;text-align:left;font:500 15px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;transition:.18s}
+    .option:hover:not(:disabled){border-color:#aaa2ff;background:#faf9ff;transform:translateY(-1px)}
+    .option:focus-visible,.nav-btn:focus-visible,.restart-btn:focus-visible{outline:3px solid #aaa2ff;outline-offset:3px}
+    .option-letter{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#f2f3f8;color:#68728a;display:grid;place-items:center;font-weight:700;font-size:13px}
+    .option.selected{border-color:var(--primary);background:#f7f6ff}
+    .option.selected .option-letter{background:var(--primary);color:white}
+    .option.correct{border-color:#75cba4;background:var(--green-bg)}
+    .option.correct .option-letter{background:var(--green);color:white}
+    .option.wrong{border-color:#f0a0a9;background:var(--red-bg)}
+    .option.wrong .option-letter{background:var(--red);color:white}
+    .option:disabled{cursor:default}
+    .feedback{min-height:24px;margin:16px 2px 0;font-size:13px;font-weight:700}
+    .feedback.good{color:var(--green)} .feedback.bad{color:var(--red)}
+    .quiz-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:25px;padding-top:21px;border-top:1px solid var(--line)}
+    .nav-btn,.restart-btn{border:0;border-radius:12px;padding:13px 20px;font:700 14px "DM Sans",sans-serif;cursor:pointer;transition:.2s}
+    .nav-btn{background:#f0f1f7;color:#4d5870}
+    .nav-btn:hover:not(:disabled){background:#e6e7f1}
+    .nav-btn:disabled{opacity:.42;cursor:not-allowed}
+    .primary-btn,.restart-btn{background:var(--primary);color:white;box-shadow:0 7px 16px #6558e833}
+    .primary-btn:hover,.restart-btn:hover{background:var(--primary-dark);transform:translateY(-1px)}
+    .result{display:none;text-align:center;padding:14px 5px 5px}
+    .result-icon{width:82px;height:82px;border-radius:26px;background:var(--lav);display:grid;place-items:center;margin:0 auto 18px;font-size:38px}
+    .result h2{font:800 29px Manrope,sans-serif;margin:0 0 8px}
+    .result p{color:var(--muted);margin:0 0 23px}
+    .score-ring{width:150px;height:150px;border-radius:50%;margin:0 auto 23px;background:conic-gradient(var(--primary) var(--score,0%),#eeeff6 0);display:grid;place-items:center;position:relative}
+    .score-ring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:white}
+    .score-inner{position:relative;z-index:1}
+    .score-number{font:800 34px Manrope,sans-serif;display:block}
+    .score-label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+    .result-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+    .stat{background:#f7f8fc;border:1px solid var(--line);padding:12px 20px;border-radius:13px;min-width:112px}
+    .stat strong{display:block;font:800 20px Manrope,sans-serif}
+    .stat span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+    footer{text-align:center;padding:0 20px 24px;color:#9aa2b4;font-size:12px}
+    @media(max-width:560px){header{height:66px}.header-note{display:none}main{margin-top:31px}.quiz-card{border-radius:19px}.option{padding:13px}.quiz-bottom{gap:8px}.nav-btn{padding:12px 14px}.question-count{font-size:12px}}
+  #clearBtn {
+  background: #fff0f1;
+  color: #d84e61;
+  border: 1px solid #ffd5da;
+}
+
+#clearBtn:hover:not(:disabled) {
+  background: #ffe1e5;
+}
+
+#clearBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark">QI</span> QuizzInsta</div>
+    <div class="header-note">Learn something new, one question at a time</div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Quick knowledge check</div>
+    <h1>Test your knowledge</h1>
+    <p class="intro">Choose the correct answer and see how well you score.</p>
+
+    <section class="quiz-card" aria-live="polite">
+      <div id="quizArea">
+        <div class="quiz-top">
+          <span class="pill">GENERAL KNOWLEDGE</span>
+          <span class="question-count" id="questionCount">Question 1 of 10</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <h2 class="question" id="questionText"></h2>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="quiz-bottom">
+  <button class="nav-btn" id="previousBtn" type="button">
+    ← Previous
+  </button>
+
+  <button class="nav-btn" id="clearBtn" type="button">
+    Clear Response
+  </button>
+
+  <button class="nav-btn primary-btn" id="nextBtn" type="button">
+    Next question →
+  </button>
+</div>
+      </div>
+
+      <div class="result" id="resultArea">
+        <div class="result-icon" id="resultIcon">🏆</div>
+        <h2 id="resultTitle">Quiz completed!</h2>
+        <p id="resultMessage">Here is how you performed.</p>
+        <div class="score-ring" id="scoreRing">
+          <div class="score-inner"><span class="score-number" id="scorePercent">0%</span><span class="score-label">Your score</span></div>
+        </div>
+        <div class="result-stats">
+          <div class="stat"><strong id="correctCount">0</strong><span>Correct</span></div>
+          <div class="stat"><strong id="wrongCount">0</strong><span>Incorrect</span></div>
+          <div class="stat"><strong id="totalCount">10</strong><span>Total</span></div>
+        </div>
+        <button class="restart-btn" id="restartBtn" type="button">↻ Restart quiz</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Made for learning • Quizly Online Quiz Application</footer>
+
+  <script>
+    const questions = [
+      { q: "Which language is used to structure the content of a web page?", options: ["CSS", "HTML", "JavaScript", "Python"], answer: 1, explanation: "HTML (HyperText Markup Language) provides the structure of a web page." },
+      { q: "Which technology is mainly used to style a web page?", options: ["CSS", "SQL", "C++", "Java"], answer: 0, explanation: "CSS controls the visual presentation, layout, colors and fonts of a web page." },
+      { q: "Which symbol is used for a single-line comment in JavaScript?", options: ["<!-- -->", "**", "//", "##"], answer: 2, explanation: "JavaScript uses // for a single-line comment." },
+      { q: "Which HTML tag is used to create a hyperlink?", options: ["<link>", "<a>", "<href>", "<p>"], answer: 1, explanation: "The anchor tag <a> creates hyperlinks." },
+      { q: "What does CSS stand for?", options: ["Creative Style Sheets", "Computer Style Syntax", "Cascading Style Sheets", "Colorful Sheet System"], answer: 2, explanation: "CSS stands for Cascading Style Sheets." },
+      { q: "Which method displays a message in the browser console?", options: ["console.log()", "print()", "show()", "message()"], answer: 0, explanation: "console.log() writes a message to the browser's developer console." },
+      { q: "Which HTML element is used for the largest heading by default?", options: ["<head>", "<h6>", "<heading>", "<h1>"], answer: 3, explanation: "The <h1> element represents the highest-level heading." },
+      { q: "Which keyword declares a variable that can be reassigned in JavaScript?", options: ["const", "let", "fixed", "static"], answer: 1, explanation: "A variable declared with let can be reassigned." },
+      { q: "Which of these is a valid way to select an element by its ID in CSS?", options: [".header", "#header", "*header", "@header"], answer: 1, explanation: "CSS uses # followed by the ID name to select an element." },
+      { q: "What does a responsive website do?", options: ["Only works on laptops", "Loads without images", "Adapts to different screen sizes", "Uses only JavaScript"], answer: 2, explanation: "Responsive design adapts the layout to phones, tablets and desktop screens." }
+    ];
+
+    let currentQuestion = 0;
+    let userAnswers = Array(questions.length).fill(null);
+    let submitted = false;
+
+    const questionText = document.getElementById("questionText");
+    const optionsBox = document.getElementById("options");
+    const questionCount = document.getElementById("questionCount");
+    const progressFill = document.getElementById("progressFill");
+    const feedback = document.getElementById("feedback");
+    const previousBtn = document.getElementById("previousBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const clearBtn = document.getElementById("clearBtn");
+
+    function renderQuestion() {
+      const item = questions[currentQuestion];
+      questionCount.textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+      progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+      questionText.textContent = `${currentQuestion + 1}. ${item.q}`;
+      optionsBox.innerHTML = "";
+      feedback.textContent = "";
+      feedback.className = "feedback";
+
+      item.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + index)}</span><span></span>`;
+        button.querySelector("span:last-child").textContent = option;
+        if (userAnswers[currentQuestion] === index) button.classList.add("selected");
+        if (submitted) {
+          button.disabled = true;
+          if (index === item.answer) button.classList.add("correct");
+          else if (userAnswers[currentQuestion] === index) button.classList.add("wrong");
+        } else {
+          button.addEventListener("click", () => selectAnswer(index));
+        }
+        optionsBox.appendChild(button);
+      });
+
+      if (submitted && userAnswers[currentQuestion] !== null) {
+        const isCorrect = userAnswers[currentQuestion] === item.answer;
+        feedback.textContent = `${isCorrect ? "Correct!" : "Not quite."} ${item.explanation}`;
+        feedback.classList.add(isCorrect ? "good" : "bad");
+      } else if (submitted) {
+        feedback.textContent = `Not answered. ${item.explanation}`;
+        feedback.classList.add("bad");
+      }
+      previousBtn.disabled = currentQuestion === 0;
+      clearBtn.disabled =
+  userAnswers[currentQuestion] === null || submitted;
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? "Submit quiz ✓" : "Next question →";
+    }
+
+    function selectAnswer(index) {
+      if (submitted) return;
+      userAnswers[currentQuestion] = index;
+      renderQuestion();
+    }
+
+    previousBtn.addEventListener("click", () => {
+      if (currentQuestion > 0) { currentQuestion--; renderQuestion(); }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        renderQuestion();
+      } else {
+        const unanswered = userAnswers.filter(answer => answer === null).length;
+        if (unanswered > 0) {
+          const proceed = confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`);
+          if (!proceed) {
+            currentQuestion = userAnswers.findIndex(answer => answer === null);
+            renderQuestion();
+            return;
+          }
+        }
+        showResults();
+      }
+    });
+    clearBtn.addEventListener("click", () => {
+  if (submitted) return;
+
+  userAnswers[currentQuestion] = null;
+  renderQuestion();
+});
+
+    function showResults() {
+      submitted = true;
+      const correct = userAnswers.reduce((total, answer, index) => total + (answer === questions[index].answer ? 1 : 0), 0);
+      const wrong = questions.length - correct;
+      const percent = Math.round((correct / questions.length) * 100);
+      document.getElementById("quizArea").style.display = "none";
+      document.getElementById("resultArea").style.display = "block";
+      document.getElementById("scorePercent").textContent = `${percent}%`;
+      document.getElementById("scoreRing").style.setProperty("--score", `${percent}%`);
+      document.getElementById("correctCount").textContent = correct;
+      document.getElementById("wrongCount").textContent = wrong;
+      document.getElementById("totalCount").textContent = questions.length;
+      document.getElementById("resultIcon").textContent = percent >= 80 ? "🏆" : percent >= 50 ? "🎉" : "💪";
+      document.getElementById("resultTitle").textContent = percent >= 80 ? "Excellent work!" : percent >= 50 ? "Good effort!" : "Keep practising!";
+      document.getElementById("resultMessage").textContent = percent >= 80 ? "Amazing! You have a strong understanding of these topics." : percent >= 50 ? "Nice attempt. Review the answers and try once more." : "Every attempt helps you improve. Give it another try!";
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      currentQuestion = 0;
+      userAnswers = Array(questions.length).fill(null);
+      submitted = false;
+      document.getElementById("resultArea").style.display = "none";
+      document.getElementById("quizArea").style.display = "block";
+      renderQuestion();
+    });
+
+    renderQuestion();
+  </script>
+</body>
+</html>
